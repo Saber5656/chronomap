@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import detailFixture from "../../fixtures/poi/detail.json";
 import malformedFixtures from "../../fixtures/poi/malformed.json";
@@ -24,6 +24,8 @@ function detail(overrides: UnknownRecord = {}): UnknownRecord {
 }
 
 describe("assertPoi", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+
   it("accepts the fixture, normalizes text and coordinates, and omits Wikipedia-specific fields", () => {
     const raw = poi({ pageid: 12345 });
     const result = assertPoi(raw);
@@ -53,6 +55,7 @@ describe("assertPoi", () => {
     ["missing longitude", poi({ lng: undefined })],
     ["missing source", poi({ source: undefined })],
   ])("rejects %s", (_name, raw) => {
+    vi.stubEnv("VITE_ENABLE_COMMONS_PHOTOS", "true");
     expect(assertPoi(raw)).toBeNull();
   });
 
@@ -102,6 +105,7 @@ describe("assertPoi", () => {
       poi({ source: { provider: "commons", lang: "en", url: "https://evil.example/" } }),
     ],
   ])("rejects %s", (_name, raw) => {
+    vi.stubEnv("VITE_ENABLE_COMMONS_PHOTOS", "true");
     expect(assertPoi(raw)).toBeNull();
   });
 
@@ -112,7 +116,13 @@ describe("assertPoi", () => {
     expect(result).not.toHaveProperty("distanceM");
   });
 
-  it("accepts a Commons source with the Commons page host", () => {
+  it("rejects Commons sources when the feature is disabled", () => {
+    vi.stubEnv("VITE_ENABLE_COMMONS_PHOTOS", "false");
+    expect(assertPoi(poiFixtures[2])).toBeNull();
+  });
+
+  it("accepts a Commons source with the Commons page host when enabled", () => {
+    vi.stubEnv("VITE_ENABLE_COMMONS_PHOTOS", "true");
     const commonsFixture = poiFixtures[2];
     if (commonsFixture === undefined) throw new Error("Missing Commons fixture");
     const result = assertPoi(poi({ ...commonsFixture, source: { ...commonsFixture.source } }));
@@ -219,6 +229,7 @@ describe("guardPois", () => {
     });
 
     expect(() => assertPoi(raw)).not.toThrow();
+    vi.stubEnv("VITE_ENABLE_COMMONS_PHOTOS", "true");
     expect(assertPoi(raw)).toBeNull();
   });
 

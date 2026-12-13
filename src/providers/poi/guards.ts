@@ -4,7 +4,6 @@ import type { Poi, PoiDetail } from "./types";
 
 const WIKIPEDIA_LANGUAGES = new Set(["ja", "en"]);
 const WIKIPEDIA_PAGE_HOSTS = new Set(["ja.wikipedia.org", "en.wikipedia.org"]);
-const COMMONS_PAGE_HOSTS = new Set([["commons", "wikimedia", "org"].join(".")]);
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -39,9 +38,9 @@ function validateSource(value: unknown): Poi["source"] | null {
     return normalizedUrl === null ? null : { provider, lang, url: normalizedUrl };
   }
 
-  if (provider === "commons") {
+  if (import.meta.env.VITE_ENABLE_COMMONS_PHOTOS === "true" && provider === "commons") {
     if (!isSupportedLanguage(lang)) return null;
-    const normalizedUrl = httpsUrl(url, COMMONS_PAGE_HOSTS);
+    const normalizedUrl = httpsUrl(url, new Set(["commons.wikimedia.org"]));
     return normalizedUrl === null ? null : { provider, lang, url: normalizedUrl };
   }
 

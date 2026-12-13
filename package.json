@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:pins": "node scripts/check-action-pinning.mjs",
@@ -28,23 +28,25 @@
     "e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "maplibre-gl": "^6.4.1"
+    "maplibre-gl": "^6.18.0"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
-    "@lhci/cli": "^0.15.1",
-    "@playwright/test": "^1.62.1",
-    "@vitest/coverage-v8": "^4.1.10",
-    "eslint": "^10.8.1",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.0.1",
     "license-checker": "25.0.1",
-    "prettier": "^3.9.6",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.67.0",
-    "vite": "^8.2.1",
+    "prettier": "^3.10.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "typescript-native": "npm:typescript@^7.0.2",
+    "vite": "^8.3.8",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^4.1.10",
-    "yaml": "^2.9.0"
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
   }
 }
